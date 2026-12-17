@@ -2,7 +2,8 @@
 
 This document is part of the specification of fundus (see the
 [README](../README.md)). It describes what the graph holds, how it changes and
-how it grows. Where it describes something that is not built yet, a marker
+how it grows: what fundus derives, with where it came from and what held
+before. Where it describes something that is not built yet, a marker
 names the issue that builds it. Nothing is built yet.
 
 ## Layers
@@ -34,14 +35,14 @@ Matters and topics are not built yet
 The schema starts small and grows from the data (see
 [schema versions](#schema-versions)). Schema version 1 holds:
 
-| Node           | Holds                                                                                                                                                                                                      |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entry`        | Source, source id, point in time, short summary, embedding, schema version, and a sub-record with the fields only its source has (for mail: account, folder, subject). Never the full text of a reference. |
-| `identifier`   | A mail address, phone number, messenger id or GitHub handle. It belongs to a person; it is not the person.                                                                                                 |
-| `person`       | A name and the reference to the contact in macOS Contacts, where there is one.                                                                                                                             |
-| `organization` | A company, an authority, an association.                                                                                                                                                                   |
-| `document`     | An invoice, offer, contract, notice or data sheet, with its number and where it lives.                                                                                                                     |
-| `appointment`  | A date, a place and the people involved.                                                                                                                                                                   |
+| Node           | Holds                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entry`        | Source, source id, point in time, state (fetched, filtered, extracted, failed), the rule that filtered it, short summary, embedding with its model, schema version, the list `other` from the extraction, and a sub-record with the fields only its source has (for mail: subject, content hash and its locations). Never the full text of a reference. |
+| `identifier`   | A mail address, phone number, messenger id or GitHub handle. It belongs to a person; it is not the person.                                                                                                                                                                                                                                              |
+| `person`       | A name and the reference to its contact in macOS Contacts.                                                                                                                                                                                                                                                                                              |
+| `organization` | A company, an authority, an association.                                                                                                                                                                                                                                                                                                                |
+| `document`     | An invoice, offer, contract, notice or data sheet, with its issuer, number, date and where it lives; for invoices, offers and notices amount, currency, net, gross or unclear, and due date.                                                                                                                                                            |
+| `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                       |
 
 Later schema versions add `matter` and `topic`
 ([#20](https://github.com/Nebensound/fundus/issues/20),
@@ -50,16 +51,35 @@ Later schema versions add `matter` and `topic`
 are devices ([#37](https://github.com/Nebensound/fundus/issues/37)), places,
 orders and payments.
 
-An entry is identified by its source and its source id. Writing the same entry
-twice leaves one entry, so that every connector may deliver an entry again
-without harm. Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4).
-
 Two decisions keep every later source possible and must not be undone:
 
 1. The base node is `entry`, not `mail`. What only mail has stays in the
    sub-record of its source.
 2. A person never hangs on an address. Addresses and numbers are identifiers
    that belong to a person.
+
+## Identity
+
+Every node's record id follows from its content, so that writing it again is an
+upsert and every connector may deliver an entry again without harm:
+
+```text
+entry:['mail', '<message-id@example.com>']
+identifier:['email', 'name@example.com']
+identifier:['phone', '+4930123456']
+```
+
+- Identifiers are normalized first: mail addresses in lower case, phone numbers
+  in E.164 with a configured default region.
+- One mail in several accounts or folders is one entry. Its sub-record lists
+  every location (account, folder, UID); when a location disappears, only that
+  location goes. The same Message-ID with a different content hash (sender,
+  date, text) is a second entry, and fundus warns about it, because some
+  programs give out one Message-ID twice.
+- A document is identified by its issuer and its number, so the invoice in a
+  mail and the reminder in a scanned letter are one document.
+
+Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4).
 
 ## Edges
 
@@ -70,6 +90,8 @@ Two decisions keep every later source possible and must not be undone:
 | `to`         | `entry` → `identifier`                              |
 | `mentions`   | `entry` → `organization`, `document`, `appointment` |
 | `answers`    | `entry` → `entry`                                   |
+| `confirms`   | `entry` (calendar) → `appointment`                  |
+| `replaces`   | `appointment` → `appointment`                       |
 | `belongs_to` | `entry` → `matter`                                  |
 | `part_of`    | `matter` → `topic`, `entry` → `topic`               |
 
@@ -85,31 +107,66 @@ Every edge carries where it came from:
 - `origin`: `rule`, `model` or `confirmed`.
 - `confidence`: a number from 0 to 1 for an edge a model made.
 - `model` and `schema_version`: which model, against which schema.
-- `event`: the event that made it.
+- `at`: when it was made.
+- `suggestion`: for a confirmed edge, the suggestion it came from.
 
-## Event log
+## History
 
-Every change to the graph is an event in an append-only log beside the graph:
-an entry written, an edge made, a suggestion raised, answered or corrected. An
-event names who or what made the change, and for a model the model and the
-schema version. An event is never changed or removed; a change is reversed by a
-new event.
+There are two layers: the sources, which hold the content, and the database,
+which holds everything fundus derives from them, with its provenance and its
+history. There is no separate event log.
 
-The graph can be dropped at any time and rebuilt from the sources and the
-event log (`fundus rebuild`). It is a derived index, so losing it loses time,
-not data.
+- An edge is never deleted. A corrected or re-extracted edge gets `valid_until`
+  and `replaced_by`, and the new edge stands beside it. Reads show valid edges
+  unless asked for history.
+- A suggestion stays after it is answered, with the answer and its time. The
+  suggestions are the history of the user's decisions.
+- A new extraction replaces only edges with `origin = model`. What the user
+  confirmed or corrected stays.
 
-Not built yet: [#5](https://github.com/Nebensound/fundus/issues/5).
+The database is therefore not a cache that can be rebuilt cheaply: losing it
+loses weeks of model time and every decision. It is backed up regularly. Not
+built yet: [#5](https://github.com/Nebensound/fundus/issues/5),
+[#40](https://github.com/Nebensound/fundus/issues/40).
+
+## Amounts
+
+Amounts and due dates make "what is still open" answerable and let a payment
+settle an invoice later ([#35](https://github.com/Nebensound/fundus/issues/35)).
+
+- An amount is stored with its currency and as net, gross or unclear.
+- An amount counts in a sum only when it comes from structured invoice data
+  (ZUGFeRD, XRechnung) or was confirmed. An amount read from text alone helps
+  search, but is never added up.
+
+Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4),
+[#10](https://github.com/Nebensound/fundus/issues/10).
+
+## Appointments
+
+An appointment is what an entry says about a date, not the calendar. When the
+calendar is read ([#27](https://github.com/Nebensound/fundus/issues/27)), the
+calendar entry `confirms` the appointment, by rule when time and people match and
+by suggestion otherwise. A moved or cancelled appointment does not change: the
+entry that moves it brings a new appointment that `replaces` the old one. So a
+difference between mail and calendar, and an agreed date with no calendar entry,
+become visible.
 
 ## Schema versions
 
 Each entry and each edge names the schema version it was made with.
 
+The extraction reads only what an entry adds: for a reply, the text without the
+quoted history, with the summary of the entry it answers as context that is not
+extracted again. So a number quoted in ten replies hangs only on the entry it
+first appeared in.
+
 The extraction returns, beside the types of the schema, a free field `other`.
 What keeps appearing there becomes the next type. A new schema version does not
 send every entry through the model again: full text and embeddings select the
 entries that can contain the new type, and only those are extracted again,
-through the backlog, so that new entries still come first. Not built yet:
+through the backlog, so that new entries still come first, and replace only
+the edges a model made. Not built yet:
 [#10](https://github.com/Nebensound/fundus/issues/10),
 [#26](https://github.com/Nebensound/fundus/issues/26).
 
@@ -133,8 +190,8 @@ An unsure choice becomes a [suggestion](#suggestions). Not built yet:
 ### Summary
 
 A matter carries its state: what has happened, what is open, who is waiting for
-whom. Each summary names the entries it covers; earlier summaries stay in the
-event log.
+whom. Each summary names the entries it covers; an earlier summary is replaced,
+not deleted (see [history](#history)).
 
 ### Lifecycle
 
@@ -168,7 +225,8 @@ probably belongs to a matter, two matters to merge.
 | no      | Rejected and remembered for its evidence. The same suggestion comes back only on new evidence. |
 | later   | Stays open.                                                                                    |
 
-Every answer is an event and is what later assignments learn from. Not built
+Every answer stays with its suggestion and is what later assignments learn
+from. Not built
 yet: [#14](https://github.com/Nebensound/fundus/issues/14). Where suggestions
 are answered day to day is open
 ([#15](https://github.com/Nebensound/fundus/issues/15)); the command line comes
@@ -176,17 +234,37 @@ first ([#16](https://github.com/Nebensound/fundus/issues/16)).
 
 ## People and Contacts
 
-macOS Contacts is the source of people. Every contact is a person, and its mail
-addresses and phone numbers are its identifiers, so most senders are known
-before a model runs. Not built yet:
+macOS Contacts is the complete set of people: every person is a contact, and
+every contact is a person whose mail addresses and phone numbers are its
+identifiers, so most senders are known before a model runs. Not built yet:
 [#12](https://github.com/Nebensound/fundus/issues/12).
 
 An identifier that no contact holds is resolved by rule where the rule is sure
 (a reply chain with a known person) and otherwise through a suggestion. Nothing
-unsure is linked without a confirmation. Not built yet:
+unsure is linked without a confirmation. An identifier without a name stays
+loose and is not suggested as a person until it recurs or a signature names
+it. A system sender (`noreply@` and the like) never becomes a person; it stays
+an identifier of its organization. Not built yet:
 [#13](https://github.com/Nebensound/fundus/issues/13).
 
-A confirmed suggestion that concerns a person is written back to macOS Contacts.
-The model never writes to Contacts; a contact changed in the meantime is not
-overwritten. Not built yet:
+A confirmed new person is created as a contact, and a confirmed change to a
+person is written to its contact. The model never writes to Contacts; a contact
+changed in the meantime is not overwritten. Not built yet:
+[#17](https://github.com/Nebensound/fundus/issues/17).
+
+### Groups
+
+Contacts are grouped on two axes:
+
+- **Circles** are the groups a person keeps for the parts of their life: a
+  class, a club, the family. fundus reads them and never changes them.
+- **Roles** say what someone is to the person: to start, Kunden, Lieferanten,
+  Behörden & Verwaltung, Dienstleister, Handwerker, Mieter & Gäste. The list is
+  configuration. A role is confirmed with the suggestion that creates the
+  contact, and given to an existing contact only by suggestion.
+
+Every contact fundus creates is also in the group `fundus`, which shows where it
+came from and lets it be hidden. Groups exist only in the iCloud account of
+Contacts, so fundus creates contacts there. A group orders contacts; it does
+not hide them from search. Not built yet:
 [#17](https://github.com/Nebensound/fundus/issues/17).

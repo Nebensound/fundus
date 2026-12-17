@@ -45,14 +45,17 @@ The milestones are listed on
 Every IMAP account that mailctl reaches, read without changing a flag: mailboxes
 are selected read-only and messages fetched without marking them as read. The
 source id is the Message-ID; a mail without one gets a stable fallback id. The
-same mail in two folders is one entry. Not built yet:
+same mail in several accounts or folders is one entry with every location (see
+[identity](DATA_MODEL.md#identity)). Not built yet:
 [#7](https://github.com/Nebensound/fundus/issues/7).
 
 ## Contacts
 
 macOS Contacts, read through the Contacts framework, which needs the privacy
 permission once. Each contact is a person with its identifiers (see [People and
-Contacts](DATA_MODEL.md#people-and-contacts)). Not built yet:
+Contacts](DATA_MODEL.md#people-and-contacts)) and its circles; fundus adds new
+contacts and role groups on confirmation ([groups](DATA_MODEL.md#groups)). Not
+built yet:
 [#12](https://github.com/Nebensound/fundus/issues/12),
 [#17](https://github.com/Nebensound/fundus/issues/17).
 

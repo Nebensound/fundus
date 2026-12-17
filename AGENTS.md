@@ -23,17 +23,18 @@ marker.
 | matter     | One subject over time, gathering entries from any source.                             |
 | topic      | The coarse frame around matters.                                                      |
 | suggestion | An unsure decision of the tool, waiting for yes, correct, no or later.                |
-| event      | One recorded change to the graph, append-only.                                        |
 | connector  | The crate that reads one source.                                                      |
 
 ## Invariants
 
-- The sources stay the truth. The graph is derived and can be rebuilt from the
-  sources and the event log.
+- Two layers: the sources hold the content and stay where they are; the
+  database holds everything derived, with provenance and history, and is
+  backed up.
 - Connectors read only. The one exception is writing a confirmed suggestion to
   macOS Contacts.
 - Nothing unsure is written without a confirmation; it becomes a suggestion.
-- Every change to the graph is an event. Events are never changed or removed.
+- Edges and suggestions are never deleted: a change replaces them and keeps
+  what held before. A new extraction never replaces a confirmed edge.
 - Every entry and edge names its schema version; every edge names its origin.
 - Content does not leave the machine: models run locally.
 - No real mail, message, contact or photo is committed, also not as a test

@@ -35,7 +35,7 @@ fundus is not:
 | Meaning, not content                 | The graph holds where something is, when, who was involved, what it is about, a short summary and an embedding. The full text is fetched from the source when needed. |
 | Reference before copy                | A source that stays reliably reachable and searchable is referenced. A fleeting or unsearchable one is copied as text (see [Sources](SOURCES.md#reference-or-copy)).  |
 | The model suggests, a person decides | Unsure assignments and every change to an outside source go through [suggestions](DATA_MODEL.md#suggestions).                                                         |
-| Traceable                            | Every change is an [event](DATA_MODEL.md#event-log) that names who or what made it.                                                                                   |
+| Traceable                            | Every edge names its [provenance](DATA_MODEL.md#provenance), and a change replaces instead of deleting ([history](DATA_MODEL.md#history)).                            |
 | Local and confidential               | Data, credentials and models stay on own hardware.                                                                                                                    |
 | Start small, grow from the data      | The schema starts minimal and grows in [versions](DATA_MODEL.md#schema-versions) when the data shows a need.                                                          |
 
@@ -48,7 +48,7 @@ fundus is not:
                            │ entries and raw text
 ┌──────────────────────────▼──────── core ────────────────────┐
 │ queue → prefilter → clean → extract → embed                 │
-│ → people → matters → suggestions → event log                │
+│ → people → matters → suggestions                            │
 └──────────────────────────┬──────────────────────────────────┘
                            │
           SurrealDB: graph, full-text and vector index
@@ -62,8 +62,8 @@ The workspace and the command line are not built yet:
 
 ### Core
 
-`fundus-core` holds the data model, the event log, the queue and the steps of an
-entry. It knows nothing of any single source. Not built yet:
+`fundus-core` holds the data model with its provenance and history, the queue
+and the steps of an entry. It knows nothing of any single source. Not built yet:
 [#4](https://github.com/Nebensound/fundus/issues/4),
 [#5](https://github.com/Nebensound/fundus/issues/5),
 [#6](https://github.com/Nebensound/fundus/issues/6).
@@ -86,7 +86,7 @@ is open:
 ### Command line
 
 The binary `fundus` is how a person works with fundus: `search`, `status`,
-`suggestions`, `rebuild`. Not built yet:
+`suggestions`, `backup`, `restore`. Not built yet:
 [#3](https://github.com/Nebensound/fundus/issues/3).
 
 ### MCP server
@@ -127,11 +127,12 @@ built yet: [#6](https://github.com/Nebensound/fundus/issues/6).
 5. **Embed** for search and for finding candidate matters.
 6. **Resolve** identifiers to people and assign the entry to matters (see the
    [data model](DATA_MODEL.md#people-and-contacts)).
-7. **Record** every change as an event.
+7. **Record** provenance on every edge; replace, never delete.
 
 ### Extraction
 
-A local model reads the cleaned text and answers against a fixed JSON schema:
+A local model reads what the entry adds, with the summary of the entry it
+answers as context, and answers against a fixed JSON schema:
 the entities of the schema version, a short summary and the free field `other`.
 An answer that fails the schema is retried once and otherwise marked failed
 with its reason; nothing is written from an invalid answer. No content leaves
@@ -179,7 +180,9 @@ to be decided on measurements on such an Intel Mac with German text:
 - Models run locally. A cloud model is an exception for selected, less
   confidential sources only, and only from a provider bound by contract not to
   store data.
-- The graph can be rebuilt from the sources and the event log; a backup saves
-  time, not data.
+- The database holds everything fundus derived and every decision of its user;
+  it is backed up regularly
+  ([#40](https://github.com/Nebensound/fundus/issues/40)). The sources are
+  never touched by a restore.
 - No real mail, message or contact is committed to this repository, also not
   as a test fixture.

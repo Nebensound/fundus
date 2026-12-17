@@ -19,7 +19,7 @@ code is wrong, unless the same change corrects the documentation on purpose.
 - [Architecture](docs/ARCHITECTURE.md): purpose, principles, components,
   processing, runtime and security.
 - [Data model](docs/DATA_MODEL.md): entries, matters, topics, people,
-  provenance, the event log, schema versions and suggestions.
+  identity, provenance, history, schema versions, suggestions and contacts.
 - [Sources](docs/SOURCES.md): what is read, and whether it is referenced or
   copied.
 
