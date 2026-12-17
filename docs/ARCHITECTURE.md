@@ -121,8 +121,10 @@ built yet: [#6](https://github.com/Nebensound/fundus/issues/6).
    rule that filtered them. Not built yet:
    [#8](https://github.com/Nebensound/fundus/issues/8).
 3. **Clean**: quoted history and signatures removed, mail grouped into threads,
-   attachments listed. Not built yet:
-   [#9](https://github.com/Nebensound/fundus/issues/9).
+   attachments listed and read by kind (see
+   [attachments](SOURCES.md#attachments)). Not built yet:
+   [#9](https://github.com/Nebensound/fundus/issues/9),
+   [#47](https://github.com/Nebensound/fundus/issues/47).
 4. **Extract** against the schema (see [Extraction](#extraction)).
 5. **Embed** for search and for finding candidate matters.
 6. **Resolve** identifiers to people and assign the entry to matters (see the

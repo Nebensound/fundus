@@ -87,6 +87,8 @@ identifier:['phone', '+4930123456']
   X?", and two organizations are merged only by a confirmed suggestion, the
   replaced one kept with `replaced_by`.
 - An embedding is identified by its entry and its model.
+- An attachment is identified by its content hash, so the same file in several
+  mails is read once.
 
 Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4).
 

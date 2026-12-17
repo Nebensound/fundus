@@ -49,6 +49,24 @@ same mail in several accounts or folders is one entry with every location (see
 [identity](DATA_MODEL.md#identity)). Not built yet:
 [#7](https://github.com/Nebensound/fundus/issues/7).
 
+### Attachments
+
+What matters often stands in the attachment, not in the mail. Attachments are
+treated by kind, and none is copied: the graph keeps the reference (the mail,
+the position of the attachment and its content hash).
+
+- Noise is skipped by rule: inline images, signature logos, vCards and calendar
+  files. Name and type of every attachment stay listed on the entry.
+- PDFs and office documents are read: their text, or OCR where a PDF has no
+  text layer. What is a document (an invoice, an offer, a contract) becomes a
+  `document` the mail `mentions`.
+- Structured invoices (ZUGFeRD, XRechnung) are read without a model. They are
+  the sure source of [amounts](DATA_MODEL.md#amounts).
+- The same attachment in several mails is recognised by its content hash and
+  read once.
+
+Not built yet: [#47](https://github.com/Nebensound/fundus/issues/47).
+
 ## Contacts
 
 macOS Contacts, read through the Contacts framework, which needs the privacy
@@ -82,7 +100,8 @@ issues and comments are left out. Not built yet:
 ## Letters and files
 
 Scanned letters and filed documents (tax, contracts, data sheets) in watched
-folders. The text comes from the PDF, or from OCR where it has none; the file is
+folders. The text comes from the PDF, or from OCR where it has none, as for
+[attachments](#attachments); the file is
 referenced by path and hash, so a moved file is recognised. Not built yet:
 [#29](https://github.com/Nebensound/fundus/issues/29).
 
