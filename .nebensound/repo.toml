@@ -7,9 +7,8 @@
 edition = 2
 
 [repo]
-# TODO(init): write audience = "internal" or "customer".
-# For whom the repository is meant: "internal" for the organization alone,
-# "customer" when a customer can see it.
+# For whom the repository is meant: the organization alone.
+audience = "internal"
 # No preset fits what init recognised, so only the base set runs: the checks
 # markdown, yaml, json, toml, dotenv.
 pipeline = "none"

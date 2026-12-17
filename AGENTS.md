@@ -1,0 +1,56 @@
+# Agents and contributors
+
+This file is the context for everyone who changes this repository, people and
+assistants alike. The
+[Nebensound coding guidelines](https://github.com/Nebensound/coding-guidelines)
+hold here; this file adds what is particular to fundus.
+
+## The specification
+
+The documentation under [`docs/`](docs/) is the specification and comes first:
+a change describes the behaviour in the documentation and builds it in the same
+pull request. Text that describes something not built yet carries a marker
+naming the issue that builds it; the pull request that builds it removes the
+marker.
+
+## Terms
+
+| Term       | Meaning                                                                               |
+| ---------- | ------------------------------------------------------------------------------------- |
+| source     | Where something lives: a mailbox, Contacts, a calendar, a folder.                     |
+| entry      | One thing from a source at one point in time. Not "mail": mail is one source of many. |
+| identifier | A mail address, phone number or handle. It belongs to a person; it is not the person. |
+| matter     | One subject over time, gathering entries from any source.                             |
+| topic      | The coarse frame around matters.                                                      |
+| suggestion | An unsure decision of the tool, waiting for yes, correct, no or later.                |
+| event      | One recorded change to the graph, append-only.                                        |
+| connector  | The crate that reads one source.                                                      |
+
+## Invariants
+
+- The sources stay the truth. The graph is derived and can be rebuilt from the
+  sources and the event log.
+- Connectors read only. The one exception is writing a confirmed suggestion to
+  macOS Contacts.
+- Nothing unsure is written without a confirmation; it becomes a suggestion.
+- Every change to the graph is an event. Events are never changed or removed.
+- Every entry and edge names its schema version; every edge names its origin.
+- Content does not leave the machine: models run locally.
+- No real mail, message, contact or photo is committed, also not as a test
+  fixture. Fixtures are invented.
+
+## Conventions
+
+- Rust, one crate per component under `crates/`, the core free of any single
+  source.
+- User-facing text in German; code, documentation, logs, commits, pull requests
+  and issues in English.
+- Commit messages and pull request titles are Conventional Commits; the title of
+  a pull request decides the version.
+- One pull request per issue, closing it with `Closes #<number>`.
+
+## Definition of done
+
+The definition of done of the coding guidelines applies. In addition: the
+documentation describes what was built, its markers for this issue are gone, and
+`nebensound / Check` passes.
