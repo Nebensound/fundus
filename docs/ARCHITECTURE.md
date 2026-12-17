@@ -110,6 +110,8 @@ Two queues:
 
 - **New** always goes first: an entry that arrives is processed right away.
 - **Backlog** runs when New is empty, per source from today into the past.
+  Matters cope with entries that arrive in reverse (see
+  [order of arrival](DATA_MODEL.md#order-of-arrival)).
 
 A cursor per source records how far the backlog has come, so a restart
 continues where the work stopped and does no entry twice. The graph is useful

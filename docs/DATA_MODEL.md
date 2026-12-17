@@ -11,7 +11,7 @@ names the issue that builds it. Nothing is built yet.
 The graph has four layers. Each layer points to the one above it.
 
 ```text
-topic          a coarse frame, such as a renovation or a hobby project
+topic          a frame, such as a house; topics can hold topics, such as its heating
   matter       one subject over time, mostly with the same people
     entry      one mail, message, letter, event, pull request, photo …
       entities people, organizations, documents, appointments …
@@ -23,8 +23,9 @@ topic          a coarse frame, such as a renovation or a hobby project
 - A **matter** gathers entries from any source into one history, such as a new
   gas connection. An entry can belong to
   more than one matter.
-- A **topic** is the coarse frame. What belongs to a topic only loosely hangs on
-  the topic, not on a matter.
+- A **topic** is the frame around matters. What belongs to a topic only loosely
+  hangs on the topic, not on a matter. Topics form a tree (see
+  [topics](#topics)).
 
 Matters and topics are not built yet
 ([#20](https://github.com/Nebensound/fundus/issues/20),
@@ -45,8 +46,8 @@ The schema starts small and grows from the data (see
 | `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                                       |
 | `embedding`    | The vector of an entry for one embedding model, with the model and its dimension.                                                                                                                                                                                                                                                                                       |
 
-Later schema versions add `matter` and `topic`
-([#20](https://github.com/Nebensound/fundus/issues/20),
+Later schema versions add `matter`, `open_point` and `topic`
+([#20](https://github.com/Nebensound/fundus/issues/20), [#48](https://github.com/Nebensound/fundus/issues/48),
 [#23](https://github.com/Nebensound/fundus/issues/23)) and `suggestion`
 ([#14](https://github.com/Nebensound/fundus/issues/14)). Candidates beyond those
 are devices ([#37](https://github.com/Nebensound/fundus/issues/37)), places,
@@ -129,12 +130,14 @@ summary, so search works in both languages. Not built yet:
 | `confirms`   | `entry` (calendar) → `appointment`                                                    |
 | `replaces`   | `appointment` → `appointment`                                                         |
 | `belongs_to` | `entry` → `matter`                                                                    |
-| `part_of`    | `matter` → `topic`, `entry` → `topic`                                                 |
+| `part_of`    | `matter` → `topic`, `entry` → `topic`, `topic` → `topic`                              |
+| `follows`    | `matter` → `matter`                                                                   |
 
 Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4); `answers`
 with [#9](https://github.com/Nebensound/fundus/issues/9), `belongs_to` and
 `part_of` with [#20](https://github.com/Nebensound/fundus/issues/20) and
-[#23](https://github.com/Nebensound/fundus/issues/23).
+[#23](https://github.com/Nebensound/fundus/issues/23), `follows` with
+[#49](https://github.com/Nebensound/fundus/issues/49).
 
 ## Provenance
 
@@ -240,45 +243,138 @@ the edges a model made. Not built yet:
 
 ## Matters
 
+A matter has a title, a summary, its open points and a state. The model writes
+title, summary and open points with `origin = model`; what the owner changes by
+hand, the model does not change again.
+
 ### Assignment
 
-A new entry is assigned in three steps, so that its cost does not depend on how
+A new entry is assigned in two steps, so that its cost does not depend on how
 old or large a matter is:
 
 1. Without a model: the vector index and the people involved give the few
    matters that come into question.
 2. The model chooses among those candidates, or none.
-3. The model writes the matter's summary forward from the previous summary and
-   the new entry alone, never from the whole history.
 
-An unsure choice becomes a [suggestion](#suggestions). Not built yet:
-[#20](https://github.com/Nebensound/fundus/issues/20),
-[#21](https://github.com/Nebensound/fundus/issues/21).
+A single entry opens no matter. It stays loose until a second entry belongs
+with it. An unsure choice becomes a [suggestion](#suggestions). Assignment does
+not depend on the order in which entries arrive. Not built yet: [#20](https://github.com/Nebensound/fundus/issues/20).
 
 ### Summary
 
-A matter carries its state: what has happened, what is open, who is waiting for
-whom. Each summary names the entries it covers; an earlier summary is replaced,
-not deleted (see [history](#history)).
+The summary tells how the matter went. It is written forward from the previous
+summary and the new entry alone, never from the whole history. Each summary
+names the entries it covers; an earlier summary is replaced, not deleted (see
+[history](#history)). Not built yet: [#21](https://github.com/Nebensound/fundus/issues/21).
 
-### Lifecycle
+### Open points
 
-- A single entry opens no matter. It stays loose until a second entry belongs
-  with it.
-- A matter without new entries goes dormant. It is not closed and wakes on the
-  next entry.
-- When a matter goes dormant, and whether a matter is ever closed, is open:
-  [#25](https://github.com/Nebensound/fundus/issues/25).
+What is open is not left in the text of the summary. Each open point is a
+record of its own:
 
-Not built yet: [#22](https://github.com/Nebensound/fundus/issues/22).
+| Field        | Holds                                          |
+| ------------ | ---------------------------------------------- |
+| `what`       | What is owed, in a few words.                  |
+| `owed_by`    | The person who owes it.                        |
+| `owed_to`    | The person it is owed to.                      |
+| `since`      | The entry it arose from.                       |
+| `due`        | A date, where one was named.                   |
+| `settled_by` | The entry that settled it, once it is settled. |
+
+So what the owner owes, what the owner waits for and since when, and what
+falls due can be asked across all matters. A settled point stays. A point can
+be settled or struck by hand. Not built yet: [#48](https://github.com/Nebensound/fundus/issues/48).
+
+### Order of arrival
+
+The backlog is worked from today into the past, so entries of a matter can
+arrive in reverse. Summary and open points are formed in the order of time
+only:
+
+- A newer entry is written forward as above.
+- An older entry marks the matter as stale. Its summary and open points are
+  then rebuilt from the short summaries of its entries in the order of time,
+  in sections for a long matter, never from the originals.
+- The rebuild has low priority and waits until no older entry has arrived for
+  a while, so a matter that is still filling up is not rebuilt entry by entry.
+- A stale matter says so: its summary is incomplete until the rebuild is done.
+
+Not built yet: [#21](https://github.com/Nebensound/fundus/issues/21).
+
+### State
+
+The state of a matter is computed from its last entry and its open points. No
+model decides it, and there is no suggestion for it:
+
+| State   | Meaning                                               |
+| ------- | ----------------------------------------------------- |
+| active  | An entry arrived within the period.                   |
+| stalled | No entry within the period, and open points are left. |
+| dormant | No entry within the period, and nothing is open.      |
+
+Stalled is what was left lying: what the owner waits for, and what the owner
+promised and did not deliver. The period is configuration, sixty days by
+default, and can differ per topic, so that a project with long pauses does not
+keep showing as stalled. An open point past its due date makes its matter
+stalled at once. Any new entry makes a matter active again. Not built yet:
+[#22](https://github.com/Nebensound/fundus/issues/22).
+
+### Closing
+
+Quiet is not done. Closed is a fourth state and the only one that is not
+computed: a matter is closed by its owner, directly or through a confirmed
+suggestion, and closing can be undone.
+
+- fundus suggests closing when every open point is settled and a closing
+  signal is there, such as a paid invoice, an acceptance or an explicit
+  statement. Quiet alone never suggests it.
+- An entry that fits a closed matter is not added to it. It raises the
+  suggestion to reopen the matter or to start a new one, so that this year's
+  service does not become an appendix of the one two years ago.
+
+Not built yet: [#49](https://github.com/Nebensound/fundus/issues/49).
+
+### Chains
+
+A matter can follow another: an order follows an offer, a complaint follows
+the order. `follows` is the only relation between matters. It is made by rule
+when the owner starts a new matter from a closed one, and by suggestion
+otherwise. The summary of the earlier matter is context for the new one, as the
+summary of the answered entry is for a reply. Not built yet: [#49](https://github.com/Nebensound/fundus/issues/49).
 
 ### Boundaries
 
 A matter has a clear subject and mostly the same people; what fits only loosely
 hangs on the topic. A weekly pass over the matters that changed suggests merges
 and splits. Boundaries are expected to feel off at first and to settle with
-corrections. Not built yet:
-[#24](https://github.com/Nebensound/fundus/issues/24).
+corrections. Not built yet: [#24](https://github.com/Nebensound/fundus/issues/24).
+
+## Topics
+
+Topics form a tree: a topic can be part of one other topic, such as the heating
+of a house. Depth is not limited; a new topic may stand at the top first and be
+moved later, which changes one edge.
+
+A matter hangs on the most specific topic that fits and is found through every
+topic above it. A matter can be part of several topics, such as an invoice that
+belongs to a building project and to the taxes of its year; each further topic
+is a suggestion of its own, so that matters do not spread everywhere. For
+[visibility](#visibility), the strictest of its topics wins. Not built yet:
+[#23](https://github.com/Nebensound/fundus/issues/23).
+
+### Where topics come from
+
+- The folders and similar orders of a source are hints. fundus asks once per
+  folder whether it is a topic: of that name, of another name, or none, as for
+  an inbox. A confirmed folder becomes a rule: a matter whose entries lie
+  mostly in it is part of its topic, without a model. The hierarchy of the
+  folders gives the parent topics.
+- The model suggests a new topic only when several matters gather around
+  something that has none.
+- The owner can create a topic by hand at any time.
+
+No topic exists that the owner did not create or confirm. Not built yet:
+[#50](https://github.com/Nebensound/fundus/issues/50).
 
 ## Suggestions
 
