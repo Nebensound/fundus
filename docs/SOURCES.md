@@ -19,8 +19,23 @@ content depends on the source:
 Where something happens is what counts: a pull request with its description is
 an entry, each single commit is not.
 
-What happens to an entry whose source is gone is open:
-[#30](https://github.com/Nebensound/fundus/issues/30).
+## When a source is gone
+
+A deleted mail, a removed file or a cancelled event leaves an entry whose
+reference leads nowhere. The entry stays, marked as gone with the time fundus
+noticed it: its summary, its entities and its place in a matter are the memory,
+and tidying a mailbox must not tear holes into matters. Only the original can
+no longer be opened, and fundus says so.
+
+- A mail is gone only when every location of it is gone. Moving it between
+  folders is not deleting it.
+- An entry that was only filtered, such as a newsletter, is removed when its
+  source is gone. Nothing was derived from it.
+- `fundus forget` removes an entry and everything that hung on it alone. It is
+  the one place where fundus deletes instead of replacing, and only on its
+  owner's word.
+
+Not built yet: [#51](https://github.com/Nebensound/fundus/issues/51).
 
 ## Overview
 

@@ -86,7 +86,7 @@ is open:
 ### Command line
 
 The binary `fundus` is how a person works with fundus: `search`, `status`,
-`suggestions`, `backup`, `restore`. Not built yet:
+`suggestions`, `open`, `forget`, `backup`, `restore`. Not built yet:
 [#3](https://github.com/Nebensound/fundus/issues/3).
 
 ### MCP server

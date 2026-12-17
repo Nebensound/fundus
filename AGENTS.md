@@ -34,7 +34,8 @@ marker.
   macOS Contacts.
 - Nothing unsure is written without a confirmation; it becomes a suggestion.
 - Edges and suggestions are never deleted: a change replaces them and keeps
-  what held before. A new extraction never replaces a confirmed edge.
+  what held before. A new extraction never replaces a confirmed edge. The one
+  exception is `fundus forget`, on the owner's word.
 - Every entry and edge names its schema version; every edge names its origin.
 - Extraction, embedding and storage are local. Content leaves the machine only
   through the MCP server, within the visibility the user has released; a new
