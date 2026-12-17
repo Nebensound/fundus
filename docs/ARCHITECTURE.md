@@ -133,7 +133,9 @@ built yet: [#6](https://github.com/Nebensound/fundus/issues/6).
 
 A local model reads what the entry adds, with the summary of the entry it
 answers as context, and answers against a fixed JSON schema:
-the entities of the schema version, a short summary and the free field `other`.
+the entities of the schema version, a short summary in the configured language
+(see [schema versions](DATA_MODEL.md#schema-versions)) and the free field
+`other`.
 An answer that fails the schema is retried once and otherwise marked failed
 with its reason; nothing is written from an invalid answer. No content leaves
 the machine. Not built yet:
@@ -145,8 +147,8 @@ suffices. Which model is open:
 
 ### Search
 
-`fundus search` takes a question in German and combines full text and the
-vector index, with filters for source, person and time. Each result names its
+`fundus search` takes a question and combines full text and the vector index of
+the current embedding model, with filters for source, person and time. Each result names its
 source, source id, date and summary, and where to open the original. Not built
 yet: [#11](https://github.com/Nebensound/fundus/issues/11).
 

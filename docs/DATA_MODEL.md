@@ -35,14 +35,15 @@ Matters and topics are not built yet
 The schema starts small and grows from the data (see
 [schema versions](#schema-versions)). Schema version 1 holds:
 
-| Node           | Holds                                                                                                                                                                                                                                                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entry`        | Source, source id, point in time, state (fetched, filtered, extracted, failed), the rule that filtered it, short summary, embedding with its model, schema version, the list `other` from the extraction, and a sub-record with the fields only its source has (for mail: subject, content hash and its locations). Never the full text of a reference. |
-| `identifier`   | A mail address, phone number, messenger id or GitHub handle. It belongs to a person; it is not the person.                                                                                                                                                                                                                                              |
-| `person`       | A name and the reference to its contact in macOS Contacts.                                                                                                                                                                                                                                                                                              |
-| `organization` | A company, an authority, an association.                                                                                                                                                                                                                                                                                                                |
-| `document`     | An invoice, offer, contract, notice or data sheet, with its issuer, number, date and where it lives; for invoices, offers and notices amount, currency, net, gross or unclear, and due date.                                                                                                                                                            |
-| `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                       |
+| Node           | Holds                                                                                                                                                                                                                                                                                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entry`        | Source, source id, point in time, state (fetched, filtered, extracted, failed), the rule that filtered it, the language of the original, short summary, schema version, the list `other` from the extraction, and a sub-record with the fields only its source has (for mail: subject, content hash and its locations). Never the full text of a reference. |
+| `identifier`   | A mail address, phone number, messenger id, GitHub handle, domain, VAT id or register number. It belongs to a person or an organization; it is not the person or the organization.                                                                                                                                                                          |
+| `person`       | A name and the reference to its contact in macOS Contacts.                                                                                                                                                                                                                                                                                                  |
+| `organization` | A company, an authority, an association, with a stable id of its own and a name.                                                                                                                                                                                                                                                                            |
+| `document`     | An invoice, offer, contract, notice or data sheet, with its issuer, number, date and where it lives; for invoices, offers and notices amount, currency, net, gross or unclear, and due date.                                                                                                                                                                |
+| `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                           |
+| `embedding`    | The vector of an entry for one embedding model, with the model and its dimension.                                                                                                                                                                                                                                                                           |
 
 Later schema versions add `matter` and `topic`
 ([#20](https://github.com/Nebensound/fundus/issues/20),
@@ -78,22 +79,55 @@ identifier:['phone', '+4930123456']
   programs give out one Message-ID twice.
 - A document is identified by its issuer and its number, so the invoice in a
   mail and the reminder in a scanned letter are one document.
+- An organization has a stable id of its own, not derived from a name or a
+  domain. It is recognised by its identifiers: domains (a subdomain such as
+  `mail.` or `news.` maps to its main domain by rule; a webmail domain never
+  belongs to an organization), VAT id and register number. A name is only a
+  hint: a new name like a known organization becomes the suggestion "is this
+  X?", and two organizations are merged only by a confirmed suggestion, the
+  replaced one kept with `replaced_by`.
+- An embedding is identified by its entry and its model.
 
 Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4).
 
+## Employment
+
+People change employers, and their old mails must stay with the employer of the
+time. `works_for` carries the role and the time it was observed: `since` and
+`until` follow from the first and the last entry whose signature shows it, so
+they are observations, not contract dates. A person seen with a new
+organization gets a new edge, and the old one ends. The edge is made by rule
+when the domain of the address belongs to the organization without doubt, and
+by suggestion when only a signature shows it. The company field of the contact
+follows the current edge only by suggestion. Not built yet:
+[#13](https://github.com/Nebensound/fundus/issues/13).
+
+## Embeddings
+
+The vectors of one model cannot be compared with those of another, so each
+entry has one embedding per model, with a vector index per model. When the
+embedding model changes, the new model works through the backlog while search
+keeps using the old one; search switches when every entry has its new
+embedding, and the old vectors are deleted then. They are a means of
+computation, not knowledge or a decision, so deleting them keeps the rule of
+[history](#history). An embedding is computed from the original text and the
+summary, so search works in both languages. Not built yet:
+[#11](https://github.com/Nebensound/fundus/issues/11).
+
 ## Edges
 
-| Edge         | From → to                                           |
-| ------------ | --------------------------------------------------- |
-| `has`        | `person` → `identifier`                             |
-| `sends`      | `identifier` → `entry`                              |
-| `to`         | `entry` → `identifier`                              |
-| `mentions`   | `entry` → `organization`, `document`, `appointment` |
-| `answers`    | `entry` → `entry`                                   |
-| `confirms`   | `entry` (calendar) → `appointment`                  |
-| `replaces`   | `appointment` → `appointment`                       |
-| `belongs_to` | `entry` → `matter`                                  |
-| `part_of`    | `matter` → `topic`, `entry` → `topic`               |
+| Edge         | From → to                                                                             |
+| ------------ | ------------------------------------------------------------------------------------- |
+| `has`        | `person` → `identifier`, `organization` → `identifier`                                |
+| `works_for`  | `person` → `organization`, with `role`, `since` and `until`                           |
+| `sends`      | `identifier` → `entry`                                                                |
+| `receives`   | `entry` → `identifier`, with `role`: `to`, `cc`, `bcc`, later `attendee` and the like |
+| `mentions`   | `entry` → `organization`, `document`, `appointment`                                   |
+| `answers`    | `entry` → `entry`                                                                     |
+| `confirms`   | `entry` (calendar) → `appointment`                                                    |
+| `replaces`   | `appointment` → `appointment`                                                         |
+| `belongs_to` | `entry` → `matter`                                                                    |
+| `part_of`    | `matter` → `topic`, `entry` → `topic`                                                 |
 
 Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4); `answers`
 with [#9](https://github.com/Nebensound/fundus/issues/9), `belongs_to` and
@@ -160,6 +194,11 @@ The extraction reads only what an entry adds: for a reply, the text without the
 quoted history, with the summary of the entry it answers as context that is not
 extracted again. So a number quoted in ten replies hangs only on the entry it
 first appeared in.
+
+The summary is written in the language the configuration names: a fixed
+language, German by default, or the language of the original. Proper names,
+numbers, product names and quotations stay as they are in the original. The
+language of the original is kept on the entry.
 
 The extraction returns, beside the types of the schema, a free field `other`.
 What keeps appearing there becomes the next type. A new schema version does not
