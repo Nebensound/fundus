@@ -36,7 +36,9 @@ marker.
 - Edges and suggestions are never deleted: a change replaces them and keeps
   what held before. A new extraction never replaces a confirmed edge.
 - Every entry and edge names its schema version; every edge names its origin.
-- Content does not leave the machine: models run locally.
+- Extraction, embedding and storage are local. Content leaves the machine only
+  through the MCP server, within the visibility the user has released; a new
+  source is closed until released.
 - No real mail, message, contact or photo is committed, also not as a test
   fixture. Fixtures are invented.
 

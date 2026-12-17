@@ -40,5 +40,6 @@ assistants start with [AGENTS.md](AGENTS.md).
 ## Licence
 
 fundus is licensed under the [European Union Public Licence 1.2](LICENSE)
-(EUPL-1.2). The code is public; the data it reads never leaves the machine it
-runs on.
+(EUPL-1.2). The code is public; the data it reads is stored and processed on
+the machine it runs on, and leaves it only where its user has released a source
+to Claude (see [visibility](docs/DATA_MODEL.md#visibility)).

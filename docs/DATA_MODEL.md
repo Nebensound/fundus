@@ -35,15 +35,15 @@ Matters and topics are not built yet
 The schema starts small and grows from the data (see
 [schema versions](#schema-versions)). Schema version 1 holds:
 
-| Node           | Holds                                                                                                                                                                                                                                                                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entry`        | Source, source id, point in time, state (fetched, filtered, extracted, failed), the rule that filtered it, the language of the original, short summary, schema version, the list `other` from the extraction, and a sub-record with the fields only its source has (for mail: subject, content hash and its locations). Never the full text of a reference. |
-| `identifier`   | A mail address, phone number, messenger id, GitHub handle, domain, VAT id or register number. It belongs to a person or an organization; it is not the person or the organization.                                                                                                                                                                          |
-| `person`       | A name and the reference to its contact in macOS Contacts.                                                                                                                                                                                                                                                                                                  |
-| `organization` | A company, an authority, an association, with a stable id of its own and a name.                                                                                                                                                                                                                                                                            |
-| `document`     | An invoice, offer, contract, notice or data sheet, with its issuer, number, date and where it lives; for invoices, offers and notices amount, currency, net, gross or unclear, and due date.                                                                                                                                                                |
-| `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                           |
-| `embedding`    | The vector of an entry for one embedding model, with the model and its dimension.                                                                                                                                                                                                                                                                           |
+| Node           | Holds                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `entry`        | Source, source id, point in time, state (fetched, filtered, extracted, failed), the rule that filtered it, the language of the original, short summary, schema version, visibility, the list `other` from the extraction, and a sub-record with the fields only its source has (for mail: subject, content hash and its locations). Never the full text of a reference. |
+| `identifier`   | A mail address, phone number, messenger id, GitHub handle, domain, VAT id or register number. It belongs to a person or an organization; it is not the person or the organization.                                                                                                                                                                                      |
+| `person`       | A name and the reference to its contact in macOS Contacts.                                                                                                                                                                                                                                                                                                              |
+| `organization` | A company, an authority, an association, with a stable id of its own and a name.                                                                                                                                                                                                                                                                                        |
+| `document`     | An invoice, offer, contract, notice or data sheet, with its issuer, number, date and where it lives; for invoices, offers and notices amount, currency, net, gross or unclear, and due date.                                                                                                                                                                            |
+| `appointment`  | A date, a place and the people involved, as an entry mentions it.                                                                                                                                                                                                                                                                                                       |
+| `embedding`    | The vector of an entry for one embedding model, with the model and its dimension.                                                                                                                                                                                                                                                                                       |
 
 Later schema versions add `matter` and `topic`
 ([#20](https://github.com/Nebensound/fundus/issues/20),
@@ -187,6 +187,33 @@ by suggestion otherwise. A moved or cancelled appointment does not change: the
 entry that moves it brings a new appointment that `replaces` the old one. So a
 difference between mail and calendar, and an agreed date with no calendar entry,
 become visible.
+
+## Visibility
+
+Extraction and storage are local, but the MCP server serves Claude, a model in
+the cloud. What it may hand out is set per entry:
+
+| Visibility | The MCP server hands out                                                      |
+| ---------- | ----------------------------------------------------------------------------- |
+| open       | Summary and entities; the original on request.                                |
+| metadata   | That the entry exists: its time, the people involved, its matter. No content. |
+| closed     | Nothing. The entry is invisible to the server and reachable only locally.     |
+
+- An entry inherits its visibility from its source and account, as the
+  configuration sets it. A new source is `closed` until its user releases it.
+- A single entry, person, matter or topic can be closed by hand, such as
+  everything about taxes, a bank or health. The stricter setting wins.
+- The server records what it handed out and when.
+- The command line is local and shows everything.
+
+Not built yet: [#4](https://github.com/Nebensound/fundus/issues/4),
+[#18](https://github.com/Nebensound/fundus/issues/18).
+
+## Time
+
+The point in time of an entry is what its source means by it: for mail the
+`Date` header, and the time of receipt only where that header is missing or
+cannot be read. Times are stored in UTC.
 
 ## Schema versions
 

@@ -29,15 +29,15 @@ fundus is not:
 
 ## Principles
 
-| Principle                            | Meaning                                                                                                                                                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The sources stay the truth           | IMAP, Contacts, files, GitHub and the rest stay where they are. The graph is derived and can be dropped and rebuilt at any time.                                      |
-| Meaning, not content                 | The graph holds where something is, when, who was involved, what it is about, a short summary and an embedding. The full text is fetched from the source when needed. |
-| Reference before copy                | A source that stays reliably reachable and searchable is referenced. A fleeting or unsearchable one is copied as text (see [Sources](SOURCES.md#reference-or-copy)).  |
-| The model suggests, a person decides | Unsure assignments and every change to an outside source go through [suggestions](DATA_MODEL.md#suggestions).                                                         |
-| Traceable                            | Every edge names its [provenance](DATA_MODEL.md#provenance), and a change replaces instead of deleting ([history](DATA_MODEL.md#history)).                            |
-| Local and confidential               | Data, credentials and models stay on own hardware.                                                                                                                    |
-| Start small, grow from the data      | The schema starts minimal and grows in [versions](DATA_MODEL.md#schema-versions) when the data shows a need.                                                          |
+| Principle                            | Meaning                                                                                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The sources stay the truth           | IMAP, Contacts, files, GitHub and the rest stay where they are. The graph is derived and can be dropped and rebuilt at any time.                                                                           |
+| Meaning, not content                 | The graph holds where something is, when, who was involved, what it is about, a short summary and an embedding. The full text is fetched from the source when needed.                                      |
+| Reference before copy                | A source that stays reliably reachable and searchable is referenced. A fleeting or unsearchable one is copied as text (see [Sources](SOURCES.md#reference-or-copy)).                                       |
+| The model suggests, a person decides | Unsure assignments and every change to an outside source go through [suggestions](DATA_MODEL.md#suggestions).                                                                                              |
+| Traceable                            | Every edge names its [provenance](DATA_MODEL.md#provenance), and a change replaces instead of deleting ([history](DATA_MODEL.md#history)).                                                                 |
+| Local and confidential               | Data, credentials and the models that extract and embed stay on own hardware. Content reaches Claude only through the MCP server, within the [visibility](DATA_MODEL.md#visibility) the user has released. |
+| Start small, grow from the data      | The schema starts minimal and grows in [versions](DATA_MODEL.md#schema-versions) when the data shows a need.                                                                                               |
 
 ## Components
 
@@ -93,7 +93,12 @@ The binary `fundus` is how a person works with fundus: `search`, `status`,
 
 `fundus-mcp` lets Claude search entries, read entries, people, matters and
 topics, follow edges, and file the summary of a finished chat as an entry. It is
-reached over a private network only. Not built yet:
+reached over a private network only.
+
+Claude is a model in the cloud, so whatever the server hands out leaves the
+machine. That is its purpose, and it is bounded: the server hands out only what
+the [visibility](DATA_MODEL.md#visibility) of an entry allows, and records what
+it handed out, so that the user can see what Claude has seen. Not built yet:
 [#18](https://github.com/Nebensound/fundus/issues/18),
 [#19](https://github.com/Nebensound/fundus/issues/19).
 
@@ -139,8 +144,8 @@ the entities of the schema version, a short summary in the configured language
 (see [schema versions](DATA_MODEL.md#schema-versions)) and the free field
 `other`.
 An answer that fails the schema is retried once and otherwise marked failed
-with its reason; nothing is written from an invalid answer. No content leaves
-the machine. Not built yet:
+with its reason; nothing is written from an invalid answer. Extraction is
+local: no content leaves the machine for it. Not built yet:
 [#10](https://github.com/Nebensound/fundus/issues/10).
 
 Extraction against a fixed schema is diligence, not reasoning, so a small model
@@ -181,9 +186,12 @@ to be decided on measurements on such an Intel Mac with German text:
   the internet.
 - Every source is read with credentials that can only read, where the source
   offers them.
-- Models run locally. A cloud model is an exception for selected, less
-  confidential sources only, and only from a provider bound by contract not to
-  store data.
+- The models that extract, embed, transcribe and describe run locally. A cloud
+  model for these steps is an exception for selected, less confidential
+  sources only, and only from a provider bound by contract not to store data.
+- Content leaves the machine in one way only: through the MCP server, to
+  Claude, within the released [visibility](DATA_MODEL.md#visibility). A new
+  source is closed until its user releases it.
 - The database holds everything fundus derived and every decision of its user;
   it is backed up regularly
   ([#40](https://github.com/Nebensound/fundus/issues/40)). The sources are
