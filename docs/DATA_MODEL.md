@@ -271,6 +271,29 @@ are answered day to day is open
 ([#15](https://github.com/Nebensound/fundus/issues/15)); the command line comes
 first ([#16](https://github.com/Nebensound/fundus/issues/16)).
 
+### What is written directly
+
+What decides between writing and suggesting is what a mistake costs, not the
+confidence a model states, since that number is poorly calibrated.
+
+- **Written by rule**, without a model and without a suggestion, only where the
+  rule is sure: an identifier of a contact, a reply chain, an unambiguous
+  domain of an organization, a subdomain mapped to its main domain.
+- **Written by the model**, with `origin = model`, visible as a model's
+  statement and correctable at any time: the summary, `other`, the language,
+  mentions of organizations, documents and appointments, amounts and due dates
+  (which count in sums only once confirmed, see [amounts](#amounts)).
+- **Always a suggestion**, because a mistake spreads or reaches outside:
+  assigning an identifier to a person or an organization, a new person or
+  contact, a role or group, `works_for` from a signature, merging or splitting
+  organizations or matters, an unsure assignment to a matter.
+
+Open suggestions are ordered by use: the number of entries that hang on the
+answer. The address two hundred mails came from stands first, the address seen
+once last. Not built yet:
+[#14](https://github.com/Nebensound/fundus/issues/14),
+[#16](https://github.com/Nebensound/fundus/issues/16).
+
 ### Rejection
 
 A suggestion has a subject, such as "address X belongs to person Y", and its
