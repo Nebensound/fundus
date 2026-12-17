@@ -334,6 +334,25 @@ person is written to its contact. The model never writes to Contacts; a contact
 changed in the meantime is not overwritten. Not built yet:
 [#17](https://github.com/Nebensound/fundus/issues/17).
 
+### The owner
+
+The graph belongs to one person, and fundus has to know which, to tell sent
+from received and to say who is waiting for whom. The owner is the person
+behind "My Card" in macOS Contacts; every address and number on that card is
+one of the owner's identifiers. The owner is an ordinary `person`; the graph
+only records which one.
+
+- The addresses of the configured mail accounts are the owner's by rule. Where
+  the card lacks one, fundus suggests adding it.
+- An unknown sender address in one of the owner's sent folders, such as an
+  alias or an old address, becomes the suggestion that it is the owner's too.
+- Whether an entry was sent or received is not stored. It follows from the
+  edges: `sends` from one of the owner's identifiers. A note the owner mails
+  to themselves is both.
+
+Not built yet: [#12](https://github.com/Nebensound/fundus/issues/12),
+[#13](https://github.com/Nebensound/fundus/issues/13).
+
 ### Groups
 
 Contacts are grouped on two axes:
