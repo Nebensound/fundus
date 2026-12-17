@@ -122,8 +122,8 @@ Worth having, not ready yet:
 - a coarse location history
   ([#39](https://github.com/Nebensound/fundus/issues/39)).
 
-Rentman and the accounting would be valuable for a company tool, not for the
-personal graph.
+Business systems such as a planning tool or accounting belong to a tool for a
+team, not to the personal graph.
 
 ## Left out
 

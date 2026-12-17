@@ -25,8 +25,8 @@ code is wrong, unless the same change corrects the documentation on purpose.
 
 ## Users and languages
 
-fundus has one user, its owner, who works with it on the command line and
-through Claude. Its user-facing text (command output, help, messages) is in
+fundus serves one German-speaking person, who runs it on their own Mac and
+works with it on the command line and through Claude. Its user-facing text (command output, help, messages) is in
 German. Code, documentation, logs, issues and commits are in English.
 
 ## Development
@@ -36,3 +36,9 @@ fundus is written in Rust and follows the
 It is checked, built and released by the
 [central pipeline](https://github.com/Nebensound/pipeline). Contributors and
 assistants start with [AGENTS.md](AGENTS.md).
+
+## Licence
+
+fundus is licensed under the [European Union Public Licence 1.2](LICENSE)
+(EUPL-1.2). The code is public; the data it reads never leaves the machine it
+runs on.

@@ -7,8 +7,8 @@
 edition = 2
 
 [repo]
-# For whom the repository is meant: the organization alone.
-audience = "internal"
+# For whom the repository is meant: everybody; the repository is public.
+audience = "public"
 # No preset fits what init recognised, so only the base set runs: the checks
 # markdown, yaml, json, toml, dotenv.
 pipeline = "none"

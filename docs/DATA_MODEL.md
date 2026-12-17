@@ -10,7 +10,7 @@ names the issue that builds it. Nothing is built yet.
 The graph has four layers. Each layer points to the one above it.
 
 ```text
-topic          a coarse frame, such as the heating or the narrow-gauge railway
+topic          a coarse frame, such as a renovation or a hobby project
   matter       one subject over time, mostly with the same people
     entry      one mail, message, letter, event, pull request, photo …
       entities people, organizations, documents, appointments …
@@ -19,8 +19,8 @@ topic          a coarse frame, such as the heating or the narrow-gauge railway
 - An **entry** is anything that happens or arises at one point in time. Its
   source is a property, not its kind: a mail, a message and a scanned letter
   are all entries.
-- A **matter** gathers entries from any source into one history, such as the
-  gas connection of the combined heat and power unit. An entry can belong to
+- A **matter** gathers entries from any source into one history, such as a new
+  gas connection. An entry can belong to
   more than one matter.
 - A **topic** is the coarse frame. What belongs to a topic only loosely hangs on
   the topic, not on a matter.

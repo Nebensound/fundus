@@ -18,8 +18,8 @@ fundus answers two questions across all of them:
 2. **How did it go?** Follow a matter that runs over months or years, with long
    pauses and across channels, as one history.
 
-fundus is personal: private projects, the farm and the company in one graph.
-The same design may later serve a tool for the company.
+fundus is personal: private matters and work in one graph, for one person.
+The same design may later serve a tool for a team.
 
 fundus is not:
 
@@ -79,7 +79,8 @@ sources there are, and how each is treated, is in [Sources](SOURCES.md).
 ### Store
 
 SurrealDB holds the graph, a full-text index and a vector index in one system.
-Whether it runs embedded in the process or as a service on the LAN is open:
+Whether it runs embedded in the process or as a service on the local network
+is open:
 [#2](https://github.com/Nebensound/fundus/issues/2).
 
 ### Command line
@@ -92,7 +93,7 @@ The binary `fundus` is how a person works with fundus: `search`, `status`,
 
 `fundus-mcp` lets Claude search entries, read entries, people, matters and
 topics, follow edges, and file the summary of a finished chat as an entry. It is
-reached over the tailnet only. Not built yet:
+reached over a private network only. Not built yet:
 [#18](https://github.com/Nebensound/fundus/issues/18),
 [#19](https://github.com/Nebensound/fundus/issues/19).
 
@@ -152,26 +153,27 @@ yet: [#11](https://github.com/Nebensound/fundus/issues/11).
 
 ### Hardware
 
-fundus first runs on the iMac Pro at the farm (Intel Xeon, Radeon Pro Vega,
-T2). The common inference runtimes barely use the Vega under macOS, so models
-run on the CPU: an extraction model of about 14B parameters is expected to need
-20 to 60 seconds per entry. That is ample for new entries; the backlog of
-about 80,000 to 100,000 mails takes weeks, which the [order of
-work](#order-of-work) makes acceptable. A Mac mini with Apple silicon and
-64 GB would be several times faster and run models of 24B to 30B, but is not
-planned.
+fundus runs on a Mac of the person it serves. The design holds on the weakest
+machine it is meant for: an Intel Mac whose graphics the common inference
+runtimes do not use under macOS, so models run on the CPU. There, an extraction
+model of about 14B parameters is expected to need 20 to 60 seconds per entry.
+That is ample for new entries; a backlog of about 100,000 mails takes weeks,
+which the [order of work](#order-of-work) makes acceptable. A Mac with Apple
+silicon and 64 GB of memory is several times faster and runs models of 24B to
+30B.
 
 ### Models and inference
 
 The inference runtime, the extraction model and the embedding model are open,
-to be decided on measurements on the iMac Pro with German text:
+to be decided on measurements on such an Intel Mac with German text:
 [#2](https://github.com/Nebensound/fundus/issues/2).
 
 ## Security
 
-- Store and processing run on own hardware at the farm, not at a hoster.
+- Store and processing run on the person's own hardware, not at a hoster.
 - The disk is encrypted (FileVault).
-- Access from outside only over the tailnet, never open to the internet.
+- Access from outside only over a private network such as a VPN, never open to
+  the internet.
 - Every source is read with credentials that can only read, where the source
   offers them.
 - Models run locally. A cloud model is an exception for selected, less
