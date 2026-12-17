@@ -257,12 +257,12 @@ Whatever the tool is unsure about becomes a suggestion: an identifier that
 probably belongs to a person, a new contact from a signature, an entry that
 probably belongs to a matter, two matters to merge.
 
-| Answer  | Effect                                                                                         |
-| ------- | ---------------------------------------------------------------------------------------------- |
-| yes     | Applied to the graph and, where it concerns a person, to macOS Contacts.                       |
-| correct | The suggestion is changed first, then applied as changed.                                      |
-| no      | Rejected and remembered for its evidence. The same suggestion comes back only on new evidence. |
-| later   | Stays open.                                                                                    |
+| Answer  | Effect                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------ |
+| yes     | Applied to the graph and, where it concerns a person, to macOS Contacts.                                     |
+| correct | The subject is replaced by the correction, which counts as confirmed; the original subject never comes back. |
+| no      | Rejected for its subject with exactly this evidence (see [rejection](#rejection)).                           |
+| later   | Stays open.                                                                                                  |
 
 Every answer stays with its suggestion and is what later assignments learn
 from. Not built
@@ -270,6 +270,24 @@ yet: [#14](https://github.com/Nebensound/fundus/issues/14). Where suggestions
 are answered day to day is open
 ([#15](https://github.com/Nebensound/fundus/issues/15)); the command line comes
 first ([#16](https://github.com/Nebensound/fundus/issues/16)).
+
+### Rejection
+
+A suggestion has a subject, such as "address X belongs to person Y", and its
+evidence: the entries it came from, each with its kind. The kinds are fixed:
+reply chain, same signature, same domain, same phone number, mention in the
+text, and the like.
+
+A rejection holds for the subject with the kinds of evidence it had. The
+suggestion comes back
+
+- when evidence of a kind it did not have arrives, such as a reply from exactly
+  that address after a rejection on a similar signature;
+- after a period the configuration names, one year by default, which can also
+  be "never".
+
+More evidence of a kind it already had does not bring it back. Not built yet:
+[#14](https://github.com/Nebensound/fundus/issues/14).
 
 ## People and Contacts
 
